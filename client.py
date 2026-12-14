@@ -1,10 +1,3 @@
-"""Interactive command-line TCP client.
-
-The upload/download logic lives in upload_file_data() / download_file_data(),
-which return structured results and accept optional progress callbacks.
-The command-line helpers upload_file() / download_file() call them and print
-exactly what they printed before; the GUI client reuses the same functions.
-"""
 import argparse
 import socket
 import uuid
@@ -17,9 +10,6 @@ from protocol import (
 
 
 def connect_client(host, port, username, connect_timeout=None):
-    """Open a TCP connection and log in. connect_timeout (optional) only
-    shortens the wait for the initial connection; normal I/O still uses
-    SOCKET_TIMEOUT."""
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.settimeout(connect_timeout or SOCKET_TIMEOUT)
     try:
@@ -38,7 +28,6 @@ def connect_client(host, port, username, connect_timeout=None):
 
 
 def format_chat_entry(entry):
-    """Format a public, private, or info chat message for display."""
     kind = entry.get("kind", "public")
     sender = entry.get("from", "?")
     text = entry.get("text", "")
@@ -53,7 +42,6 @@ def format_chat_entry(entry):
 
 
 def format_response(response):
-    """Return the human-readable text for a server response."""
     status = response.get("status", "UNKNOWN")
     if status == "OK" and "users" in response:
         return "Online users: " + (", ".join(response["users"]) or "None")
@@ -76,21 +64,15 @@ def print_response(response):
 
 
 def _result(ok, status, message, filename=None, sender=None, receiver=None, integrity=None, path=None):
-    """Structured outcome of a file transfer (used by the CLI and the GUI)."""
     return {
         "ok": ok, "status": status, "message": message, "filename": filename,
         "sender_sha256": sender, "receiver_sha256": receiver,
-        "integrity": integrity,          # "MATCH", "FAILED" or None
+        "integrity": integrity,          
         "path": str(path) if path else None,
     }
 
 
 def upload_file_data(sock, local_path, progress=None, stage=None):
-    """Upload a file and return a result dict (see _result).
-
-    progress(done, total) and stage(name) are optional callbacks for the GUI.
-    stage names: "hashing", "uploading", "verifying".
-    """
     path = Path(local_path).expanduser().resolve()
     if not path.is_file():
         return _result(False, "ERROR", "Local file does not exist.", filename=path.name)
@@ -153,10 +135,6 @@ def upload_file(sock, local_path):
 
 
 def download_file_data(sock, filename, progress=None, stage=None):
-    """Download a file into DOWNLOADS_DIR and return a result dict.
-
-    stage names: "requesting", "downloading", "verifying".
-    """
     if stage:
         stage("requesting")
     send_json(sock, {"command": "DOWNLOAD", "filename": filename})

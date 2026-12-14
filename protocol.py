@@ -1,10 +1,3 @@
-"""Wire-protocol helpers.
-
-Control messages are UTF-8 JSON objects terminated by a newline.
-File data is sent as raw bytes immediately after a metadata message.
-The metadata includes the exact byte count, so the receiver knows when
-the binary section ends and the next JSON message may begin.
-"""
 import hashlib
 import json
 import os
@@ -27,7 +20,6 @@ def send_json(sock: socket.socket, payload: Dict[str, Any]) -> None:
 
 
 def recv_json(sock: socket.socket) -> Dict[str, Any]:
-    """Read one newline-terminated JSON object without consuming file bytes."""
     data = bytearray()
     while True:
         part = sock.recv(1)
@@ -48,11 +40,6 @@ def recv_json(sock: socket.socket) -> Dict[str, Any]:
 
 
 def recv_exact(sock: socket.socket, size: int, destination=None, progress=None) -> bytes:
-    """Receive exactly size bytes; optionally stream them into a file.
-
-    progress, if given, is called as progress(bytes_received, total_bytes)
-    after every chunk (used by the GUI progress bar; the CLI leaves it None).
-    """
     remaining = size
     collected = bytearray() if destination is None else None
     while remaining:
@@ -70,11 +57,6 @@ def recv_exact(sock: socket.socket, size: int, destination=None, progress=None) 
 
 
 def send_file_bytes(sock: socket.socket, path, progress=None) -> None:
-    """Send a file in CHUNK_SIZE pieces.
-
-    progress, if given, is called as progress(bytes_sent, total_bytes)
-    after every chunk (used by the GUI progress bar; the CLI leaves it None).
-    """
     total = os.path.getsize(path)
     sent = 0
     with open(path, "rb") as source:
@@ -97,7 +79,6 @@ def sha256_file(path) -> str:
 
 
 def valid_filename(name: str) -> bool:
-    """Allow only a plain filename, never a path or traversal sequence."""
     return (
         isinstance(name, str)
         and bool(_SAFE_NAME.fullmatch(name))

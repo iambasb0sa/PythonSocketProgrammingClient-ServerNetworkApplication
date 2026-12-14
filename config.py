@@ -1,12 +1,11 @@
-"""Shared configuration for the TCP client/server application."""
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-HOST = "0.0.0.0"          # Listen on all network interfaces.
+HOST = "0.0.0.0"          
 PORT = 5001
 ENCODING = "utf-8"
-CHUNK_SIZE = 64 * 1024    # 64 KiB transfer chunks.
-MAX_FILE_SIZE = 1024 * 1024 * 1024  # 1 GiB safety limit.
+CHUNK_SIZE = 64 * 1024    
+MAX_FILE_SIZE = 1024 * 1024 * 1024  
 
 SERVER_FILES_DIR = BASE_DIR / "server_files"
 DOWNLOADS_DIR = BASE_DIR / "downloads"

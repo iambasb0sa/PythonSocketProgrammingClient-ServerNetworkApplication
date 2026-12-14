@@ -1,14 +1,3 @@
-"""Graphical front end for the TCP client/server project.
-
-    python gui.py              launcher: choose Server dashboard or Client
-    python gui.py server       open the Server dashboard directly
-    python gui.py client       open a Client window directly
-    python gui.py demo         server dashboard + three client windows (Alice, Bob, Charlie)
-
-Every window talks to the real TCP server over real sockets. Several windows
-can live in one process (handy for the three-client demo), and you can also run
-`python gui.py client` in separate terminals or on other computers.
-"""
 import argparse
 import tkinter as tk
 from tkinter import ttk
@@ -35,7 +24,7 @@ class App:
         else:
             self.root.protocol("WM_DELETE_WINDOW", self.quit)
 
-    # -------------------------------------------------------------- windows --
+    # windows 
     def open_server(self):
         existing = [w for w in self.windows if isinstance(w, ServerDashboard)]
         if existing:
@@ -73,7 +62,7 @@ class App:
             window.shutdown()
         self.root.destroy()
 
-    # ------------------------------------------------------------- launcher --
+    # launcher
     def _build_launcher(self):
         root = self.root
         root.geometry(f"{ui.scaled(root, 560)}x{ui.scaled(root, 420)}")

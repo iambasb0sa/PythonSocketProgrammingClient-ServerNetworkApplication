@@ -1,17 +1,3 @@
-"""Controller that drives the existing TCP client for the GUI.
-
-All socket I/O happens in background threads and reuses client.py and
-protocol.py (connect_client, upload_file_data, download_file_data, send_json,
-recv_json). Results are posted to a thread-safe queue; the Tkinter window
-reads them with drain() from an after() timer, so worker threads never touch
-widgets.
-
-Why a heartbeat? The server drops a connection that sends nothing for
-SOCKET_TIMEOUT (30 s). While the user is just looking at the GUI the
-controller therefore sends the normal USERS and LIST_FILES requests every few seconds. This
-keeps the session alive, refreshes the online-user and server-file lists and
-lets the client notice quickly when the server has gone away.
-"""
 import queue
 import socket
 import threading
@@ -54,9 +40,8 @@ class ClientController:
         self._worker = None
         self._closing = False
 
-    # ------------------------------------------------------------ public ----
+    # public
     def connect(self, host, port, username):
-        """Connect and log in (background thread). Returns False if refused locally."""
         host, username = host.strip(), username.strip()
         if self.state != DISCONNECTED:
             return False
@@ -80,8 +65,6 @@ class ClientController:
         return self._submit(("files",))
 
     def run_command(self, name):
-        """Send RUN <name>. The GUI only offers the four approved commands plus one
-        fixed unsupported name used to demonstrate that the server rejects it."""
         return self._submit(("run", name))
 
     def send_public_message(self, text):
@@ -103,7 +86,6 @@ class ClientController:
         return self._submit(("download", filename))
 
     def logout(self):
-        """Clean LOGOUT. Queued behind any running transfer."""
         if self.state != CONNECTED:
             return False
         self._tasks.put(("logout",))
@@ -111,7 +93,6 @@ class ClientController:
         return True
 
     def close_now(self):
-        """Best-effort immediate shutdown (used when the window is closed)."""
         self._closing = True
         sock, self._sock = self._sock, None
         if sock is not None:
@@ -129,7 +110,6 @@ class ClientController:
         self.state = DISCONNECTED
 
     def drain(self, limit=300):
-        """Collect pending events (GUI thread only). Progress events are coalesced."""
         batch, last_progress = [], None
         while len(batch) < limit:
             try:
@@ -147,7 +127,7 @@ class ClientController:
             batch.append(last_progress)
         return batch
 
-    # ----------------------------------------------------------- internals ----
+    # internals
     def _post(self, kind, **data):
         self.events.put({"type": kind, **data})
 
@@ -229,7 +209,7 @@ class ClientController:
         self._post("disconnected", clean=False,
                    reason=f"Connection to the server was lost ({exc}).")
 
-    # ---- one request at a time, all on the worker thread -------------------
+    # one request at a time, all on the worker thread
     def _execute(self, task):
         sock, kind = self._sock, task[0]
         if kind in ("users", "heartbeat"):
@@ -311,20 +291,20 @@ class ClientController:
 
         def progress(done, total):
             now = time.monotonic()
-            if done >= total or now - last[0] >= 0.05:      # at most ~20 updates / second
+            if done >= total or now - last[0] >= 0.05:      
                 last[0] = now
                 self._post("progress", direction=direction, done=done, total=total)
         return progress
 
     def _do_upload(self, sock, path):
-        stage = lambda name: self._post("stage", direction="upload", stage=name)  # noqa: E731
+        stage = lambda name: self._post("stage", direction="upload", stage=name)  
         result = client.upload_file_data(sock, path, progress=self._make_progress("upload"), stage=stage)
         self._post("transfer_done", direction="upload", result=result)
-        if result["ok"]:                                    # show the new file in the list
+        if result["ok"]:                                    
             self._request_files(sock, silent=True)
 
     def _do_download(self, sock, filename):
-        stage = lambda name: self._post("stage", direction="download", stage=name)  # noqa: E731
+        stage = lambda name: self._post("stage", direction="download", stage=name)  
         result = client.download_file_data(
             sock, filename, progress=self._make_progress("download"), stage=stage)
         self._post("transfer_done", direction="download", result=result)
@@ -346,7 +326,6 @@ class ClientController:
 
 
 def precheck_remote_name(name):
-    """Same filename rule the server applies (protocol.valid_filename)."""
     return valid_filename(name)
 
 

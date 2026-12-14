@@ -1,4 +1,3 @@
-"""Concurrent TCP server for the Communication Technology final project."""
 import logging
 import os
 import platform
@@ -27,34 +26,29 @@ PROTOCOL_COMMANDS = (
 MAX_CHAT_LENGTH = 1000
 
 active_users = set()
-user_inboxes = {}             # username -> deque of queued chat/info dicts
+user_inboxes = {}             
 users_lock = threading.Lock()
 shutdown_event = threading.Event()
 
-# ---------------------------------------------------------------------------
-# Optional hooks used by the GUI (server_controller.py). The command-line
-# server (python server.py) never sets a listener, so its behaviour is unchanged.
-# ---------------------------------------------------------------------------
-listen_host = HOST            # actual bind address of the running server
-listen_port = PORT            # actual port of the running server
-event_listener = None         # callable(dict) or None
-client_sockets = set()        # open client connections (closed by stop_server)
+
+listen_host = HOST            
+listen_port = PORT            
+event_listener = None         
+client_sockets = set()        
 sockets_lock = threading.Lock()
 
 
 def notify(event_type, **data):
-    """Send an event dict to the GUI listener, if one is registered."""
     listener = event_listener
     if listener is None:
         return
     try:
         listener({"type": event_type, "time": time.time(), **data})
     except Exception:
-        pass  # a GUI problem must never break the networking code
+        pass  
 
 
 class _EventLogHandler(logging.Handler):
-    """Forward every log record to the GUI so its live log mirrors server.log."""
 
     def emit(self, record):
         notify("log", level=record.levelname, message=record.getMessage(),
@@ -62,7 +56,6 @@ class _EventLogHandler(logging.Handler):
 
 
 def stop_server():
-    """Ask the server to stop and close every client connection."""
     shutdown_event.set()
     with sockets_lock:
         sockets = list(client_sockets)
@@ -86,7 +79,6 @@ def configure_logging():
 
 
 def detect_lan_ip():
-    """Best-effort LAN IPv4 address of this computer (no packets are sent)."""
     probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         probe.connect(("10.255.255.255", 1))
@@ -113,7 +105,6 @@ def _broadcast_chat(entry, exclude=None):
 
 
 def command_output(command: str) -> str:
-    """Execute only the predefined, safe command allow-list."""
     command = command.upper().strip()
     if command == "TIME":
         return datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
@@ -139,9 +130,8 @@ def handle_client(conn: socket.socket, address):
     with sockets_lock:
         client_sockets.add(conn)
     try:
-        if shutdown_event.is_set():      # stop requested while this client was connecting
+        if shutdown_event.is_set():      
             return
-        # Every connection must begin with LOGIN.
         login = recv_json(conn)
         if login.get("command") != "LOGIN":
             send_json(conn, {"status": "ERROR", "message": "Please log in first."})
@@ -254,7 +244,6 @@ def handle_client(conn: socket.socket, address):
                     })
                     notify("transfer", username=username, kind="download", filename=path.name, state="start")
                     send_file_bytes(conn, path)
-                    # The receiving client confirms its independently calculated hash.
                     confirmation = recv_json(conn)
                     if confirmation.get("command") == "FILE_OK" and confirmation.get("sha256") == digest:
                         logging.info("DOWNLOAD_OK | user=%s | file=%s | sha256=%s",
@@ -376,8 +365,6 @@ def handle_client(conn: socket.socket, address):
 
 
 def start_server(host=None, port=None):
-    """Run the server until stopped. host/port default to config.py (CLI use);
-    the GUI passes the values typed by the user."""
     global listen_host, listen_port
     listen_host = HOST if host is None else host
     listen_port = PORT if port is None else port
@@ -386,8 +373,6 @@ def start_server(host=None, port=None):
     SERVER_FILES_DIR.mkdir(parents=True, exist_ok=True)
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
-        # On Windows, SO_REUSEADDR allows two servers to bind the same port;
-        # SO_EXCLUSIVEADDRUSE prevents port hijacking and reports conflicts cleanly.
         server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
     else:
         server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

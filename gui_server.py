@@ -1,4 +1,3 @@
-"""Server dashboard window."""
 import time
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -57,7 +56,7 @@ class ServerDashboard(tk.Toplevel):
         self._apply_state()
         self._poll()
 
-    # --------------------------------------------------------------- layout --
+    # layout
     def _build(self):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
@@ -188,7 +187,7 @@ class ServerDashboard(tk.Toplevel):
         card.body.rowconfigure(0, weight=1)
         return card
 
-    # -------------------------------------------------------------- actions --
+    # actions
     def start_server(self):
         host = self.host_var.get().strip() or HOST
         try:
@@ -238,7 +237,7 @@ class ServerDashboard(tk.Toplevel):
             return
         self.files_table.set_rows(rows)
 
-    # ---------------------------------------------------------------- state --
+    # state
     def _connect_address(self):
         ctl = self.controller
         host = ctl.host
@@ -274,7 +273,7 @@ class ServerDashboard(tk.Toplevel):
     def _hide_banner(self):
         self.banner.grid_remove()
 
-    # ----------------------------------------------------------------- poll --
+    # poll
     def _poll(self):
         if self._closing:
             return
@@ -319,7 +318,7 @@ class ServerDashboard(tk.Toplevel):
         stamp = time.strftime("%H:%M:%S", time.localtime(event.get("created", time.time())))
         self.log.append(f"{level:<7} {message}", tone, stamp)
 
-    # ---------------------------------------------------------------- close --
+    # close
     def on_close(self):
         if self.controller.is_active():
             if not messagebox.askyesno("Stop server?", "The server is running. Stop it and close the dashboard?",

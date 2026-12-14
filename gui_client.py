@@ -1,4 +1,3 @@
-"""Client window."""
 import os
 import time
 import tkinter as tk
@@ -56,7 +55,7 @@ class ClientWindow(tk.Toplevel):
         self._update_controls()
         self._poll()
 
-    # --------------------------------------------------------------- layout --
+    # layout
     def _build(self):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
@@ -284,7 +283,7 @@ class ClientWindow(tk.Toplevel):
         card.body.rowconfigure(0, weight=1)
         return card
 
-    # -------------------------------------------------------------- actions --
+    # actions
     def say(self, message, tone="text"):
         self.responses.append(message, tone, time.strftime("%H:%M:%S"))
 
@@ -303,7 +302,6 @@ class ClientWindow(tk.Toplevel):
             self.say(f"Connecting to {self.host_var.get().strip()}:{port} as {self.user_var.get().strip()} …", "info")
 
     def _began(self):
-        """An operation was accepted: lock the buttons right away (not at the next poll)."""
         self.busy = True
         self._update_controls()
 
@@ -403,7 +401,7 @@ class ClientWindow(tk.Toplevel):
         if values:
             self.download_var.set(values[0])
 
-    # ---------------------------------------------------------------- state --
+    # state
     def _update_controls(self):
         connected = self.view_state == cc.CONNECTED
         idle = connected and not self.busy
@@ -466,7 +464,7 @@ class ClientWindow(tk.Toplevel):
             self.receiver_box.set_idle()
             self.verdict.configure(text="No result", fg=WARN, bg=INSET)
 
-    # --------------------------------------------------------------- events --
+    # events
     def _poll(self):
         if self._closing:
             return
@@ -585,7 +583,7 @@ class ClientWindow(tk.Toplevel):
             self.say(event["reason"], "error")
             self._show_banner(event["reason"] + " Reconnect when the server is available.")
 
-    # ---------------------------------------------------------------- close --
+    # close 
     def on_close(self):
         self.shutdown()
         self.destroy()

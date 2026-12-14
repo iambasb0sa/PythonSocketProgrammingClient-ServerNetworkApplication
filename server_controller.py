@@ -1,10 +1,3 @@
-"""Controller that runs the existing TCP server for the GUI.
-
-The networking code in server.py is used unchanged: it runs in a background
-thread and reports what happens through server.notify() events. Those events
-are placed on a thread-safe queue. The Tkinter window calls drain() from its
-own after() timer, so widgets are only ever touched by the GUI thread.
-"""
 import errno
 import os
 import queue
@@ -22,12 +15,10 @@ STOPPED, STARTING, RUNNING, STOPPING, ERROR = "stopped", "starting", "running", 
 
 
 def detect_lan_ip():
-    """Best-effort LAN IPv4 address of this computer (no packets are sent)."""
     return server.detect_lan_ip()
 
 
 def friendly_error(exc, host, port):
-    """Turn a socket exception into a message a student can act on."""
     code = getattr(exc, "errno", None)
     if code in (errno.EADDRINUSE, 10048):
         return f"Port {port} is already in use. Stop the other server or choose a different port."
@@ -43,16 +34,15 @@ def friendly_error(exc, host, port):
 
 
 def open_path(path):
-    """Open a file or folder with the operating system's default application."""
     try:
         if sys.platform.startswith("win"):
-            os.startfile(str(path))  # noqa: S606 (local path chosen by this program)
+            os.startfile(str(path))  
         elif sys.platform == "darwin":
             subprocess.Popen(["open", str(path)])
         else:
             subprocess.Popen(["xdg-open", str(path)])
         return None
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc: 
         return f"Could not open {path}: {exc}"
 
 
@@ -65,13 +55,12 @@ class ServerController:
         self.port = None
         self.lan_ip = None
         self.started_at = None
-        self.clients = {}      # username -> {"ip", "port", "status", "since"}
+        self.clients = {}      
         self.stats = {"uploads": 0, "downloads": 0, "commands": 0, "rejected": 0, "issues": 0}
         self._thread = None
 
-    # ----------------------------------------------------------- control ----
+    # control
     def start(self, host, port):
-        """Start the real TCP server in a background thread."""
         if self.state in (STARTING, RUNNING, STOPPING):
             return False
         if self._thread is not None and self._thread.is_alive():
@@ -89,13 +78,12 @@ class ServerController:
     def _run(self, host, port):
         try:
             server.start_server(host, port)
-        except Exception as exc:  # noqa: BLE001 - reported to the GUI
+        except Exception as exc:  
             self.events.put({"type": "error", "message": friendly_error(exc, host, port)})
         finally:
             self.events.put({"type": "stopped", "time": time.time()})
 
     def stop(self):
-        """Stop accepting clients and disconnect everyone."""
         if self.state in (RUNNING, STARTING):
             self.state = STOPPING
             server.stop_server()
@@ -103,9 +91,8 @@ class ServerController:
     def is_active(self):
         return self.state in (STARTING, RUNNING, STOPPING)
 
-    # ------------------------------------------------------------ events ----
+    # events
     def drain(self, limit=500):
-        """Collect pending events (GUI thread only) and update the model."""
         batch = []
         while len(batch) < limit:
             try:
@@ -155,10 +142,9 @@ class ServerController:
             if event["level"] in ("WARNING", "ERROR", "CRITICAL"):
                 self.stats["issues"] += 1
 
-    # ------------------------------------------------------------- files ----
+    # files
     @staticmethod
     def list_files():
-        """Return [(name, size_bytes, modified_datetime)] for server_files/."""
         rows = []
         for path in sorted(SERVER_FILES_DIR.iterdir(), key=lambda p: p.name.lower()):
             if path.is_file() and not path.name.endswith(".part"):

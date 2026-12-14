@@ -1,22 +1,17 @@
-"""Shared look and reusable widgets for the server dashboard and the client.
-
-Pure Tkinter/ttk (no third-party packages). Everything here runs on the GUI
-thread only.
-"""
 import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
 
-# --------------------------------------------------------------- palette ----
-BG = "#0B1320"          # window background (deep navy)
-SURFACE = "#121D2E"     # cards
-INSET = "#0A1626"       # tables, logs, output boxes
-RAISED = "#1A2A42"      # inputs, headings, hover
+# palette 
+BG = "#0B1320"          
+SURFACE = "#121D2E"     
+INSET = "#0A1626"       
+RAISED = "#1A2A42"      
 BORDER = "#24384F"
 TEXT = "#E8EEF6"
 MUTED = "#8A9DB5"
-ACCENT = "#22C7A9"      # teal-green
+ACCENT = "#22C7A9"      
 ACCENT_HOVER = "#3DDBBE"
 ACCENT_DIM = "#14735F"
 ON_ACCENT = "#04251F"
@@ -49,24 +44,21 @@ def init_fonts(root):
         mono=(mono, 10), mono_small=(mono, 9), mono_big=(mono, 18, "bold"),
         badge=(ui, 14, "bold"),
     )
-    # Change the default named fonts (not option_add("*Font"), which would override ttk styles).
     for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont"):
         tkfont.nametofont(name).configure(family=ui, size=10)
     tkfont.nametofont("TkFixedFont").configure(family=mono, size=10)
 
 
 def enable_hidpi():
-    """Make text crisp on Windows high-DPI screens (no effect elsewhere)."""
     if sys.platform.startswith("win"):
         try:
             import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:  # noqa: BLE001
+        except Exception:  
             pass
 
 
 def scaled(widget, pixels):
-    """Scale a design pixel size (96 dpi) to this screen."""
     return int(pixels * widget.winfo_fpixels("1i") / 96.0)
 
 
@@ -89,7 +81,6 @@ def apply_theme(root):
     style.configure("CardTitle.TLabel", background=SURFACE, foreground=TEXT, font=FONTS["card"])
     style.configure("Mono.TLabel", background=SURFACE, foreground=TEXT, font=FONTS["mono"])
 
-    # Buttons: primary (accent), secondary (default), danger
     style.configure("TButton", background=RAISED, foreground=TEXT, bordercolor=BORDER,
                     lightcolor=RAISED, darkcolor=RAISED, padding=(14, 7), relief="flat",
                     font=FONTS["ui"])
@@ -147,7 +138,7 @@ def apply_theme(root):
     style.map("Vertical.TScrollbar", background=[("active", BORDER)])
 
 
-# ---------------------------------------------------------------- helpers ----
+#helpers
 def format_bytes(count):
     value = float(count)
     for unit in ("B", "KB", "MB", "GB"):
@@ -163,9 +154,8 @@ def format_duration(seconds):
     return f"{hours:d}:{minutes:02d}:{secs:02d}"
 
 
-# ---------------------------------------------------------------- widgets ----
+# widgets
 class Card(tk.Frame):
-    """A bordered panel with a title. Put content in card.body."""
 
     def __init__(self, parent, title=None, **kw):
         super().__init__(parent, bg=SURFACE, highlightbackground=BORDER, highlightthickness=1, bd=0, **kw)
@@ -184,7 +174,6 @@ class Card(tk.Frame):
 
 
 class StatusPill(tk.Frame):
-    """Coloured dot + text, e.g. 'Running'."""
 
     def __init__(self, parent, bg=BG):
         super().__init__(parent, bg=RAISED, highlightbackground=BORDER, highlightthickness=1)
@@ -200,7 +189,6 @@ class StatusPill(tk.Frame):
 
 
 class LogView(tk.Frame):
-    """Read-only, scrollable, colour-tagged log."""
 
     MAX_LINES = 3000
 
@@ -240,7 +228,6 @@ class LogView(tk.Frame):
 
 
 class DataTable(tk.Frame):
-    """Treeview with a scrollbar and an empty-state message."""
 
     def __init__(self, parent, columns, widths=None, height=6, empty="Nothing to show yet."):
         super().__init__(parent, bg=INSET, highlightbackground=BORDER, highlightthickness=1)
@@ -262,7 +249,6 @@ class DataTable(tk.Frame):
         self._rows = None
 
     def set_rows(self, rows, highlight=None):
-        """rows: list of tuples. Re-renders only when something changed; keeps selection."""
         key = (tuple(rows), highlight)
         if key == self._rows:
             return
@@ -287,7 +273,6 @@ class DataTable(tk.Frame):
 
 
 class ProgressMeter(ttk.Frame):
-    """Progress bar with percentage, byte counts and a status line."""
 
     def __init__(self, parent):
         super().__init__(parent, style="Card.TFrame")
@@ -316,7 +301,6 @@ class ProgressMeter(ttk.Frame):
         self.set_status(f"{label}{format_bytes(done)} of {format_bytes(total)}", "text")
 
     def set_busy(self, text):
-        """Indeterminate animation for stages without byte counts (hashing, verifying)."""
         self.bar.configure(mode="indeterminate")
         self.bar.start(14)
         self.percent.configure(text="")
@@ -335,7 +319,6 @@ class ProgressMeter(ttk.Frame):
 
 
 class HashBox(tk.Text):
-    """Selectable two-line SHA-256 display; differing characters can be highlighted."""
 
     def __init__(self, parent):
         super().__init__(parent, width=32, height=2, wrap="char", bg=INSET, fg=TEXT, relief="flat", bd=0,
@@ -350,7 +333,6 @@ class HashBox(tk.Text):
 
     @staticmethod
     def _block_edit(event):
-        # allow copy / select-all / navigation, block typing
         if (event.state & 0x4) and event.keysym.lower() in ("c", "a"):
             return None
         if event.keysym in ("Left", "Right", "Up", "Down", "Home", "End", "Prior", "Next"):
