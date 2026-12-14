@@ -143,6 +143,8 @@ def handle_client(conn: socket.socket, address):
 
         with users_lock:
             if candidate.casefold() in {u.casefold() for u in active_users}:
+                logging.warning("LOGIN_REJECTED | username=%s | address=%s:%s | reason=duplicate username",
+                        candidate, *address)
                 send_json(conn, {"status": "ERROR", "message": "That username is already online. Choose another one."})
                 return
             active_users.add(candidate)
