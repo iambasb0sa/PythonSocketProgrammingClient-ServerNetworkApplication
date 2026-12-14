@@ -5,6 +5,7 @@ import platform
 import socket
 import threading
 import time
+import uuid
 from collections import deque
 from datetime import datetime
 from pathlib import Path
@@ -167,7 +168,9 @@ def handle_client(conn: socket.socket, address):
         notify("login", username=username, ip=address[0], port=address[1])
 
         while True:
+            conn.settimeout(600) 
             request = recv_json(conn)
+            conn.settimeout(SOCKET_TIMEOUT)
             command = str(request.get("command", "")).upper().strip()
 
             if command == "USERS":
@@ -205,7 +208,7 @@ def handle_client(conn: socket.socket, address):
                         raise ValueError("Invalid SHA-256 metadata.")
                     send_json(conn, {"status": "READY", "message": "Send file bytes now."})
                     notify("transfer", username=username, kind="upload", filename=name, state="start")
-                    temp_path = target.with_name(target.name + ".part")
+                    temp_path = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
                     try:
                         with open(temp_path, "wb") as output:
                             recv_exact(conn, size, destination=output)

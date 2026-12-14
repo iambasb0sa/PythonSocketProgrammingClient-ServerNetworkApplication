@@ -7,6 +7,7 @@ exactly what they printed before; the GUI client reuses the same functions.
 """
 import argparse
 import socket
+import uuid
 from pathlib import Path
 
 from config import CHUNK_SIZE, DOWNLOADS_DIR, MAX_FILE_SIZE, PORT, SOCKET_TIMEOUT
@@ -171,7 +172,7 @@ def download_file_data(sock, filename, progress=None, stage=None):
         target = safe_file_path(DOWNLOADS_DIR, name)
     except ValueError as exc:
         return _result(False, "ERROR", str(exc), filename=filename)
-    temp_path = target.with_name(target.name + ".part")
+    temp_path = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
     try:
         if stage:
             stage("downloading")
