@@ -1,0 +1,23 @@
+LIVE DEMONSTRATION CHECKLIST
+============================
+
+[ ] Start server.py and show the listening IP address and TCP port.
+[ ] Connect Client 1 with username Alice.
+[ ] Connect Client 2 with username Bob.
+[ ] Connect Client 3 with username Charlie.
+[ ] Keep all three clients connected simultaneously.
+[ ] Attempt a duplicate username and show the clear rejection message.
+[ ] Run "users" and show all online users.
+[ ] Put a sample file in server_files/ and run "files".
+[ ] Upload a local file from one client.
+[ ] Show the sender SHA-256 and receiver SHA-256 are identical.
+[ ] Run "files" again to show the uploaded file on the server.
+[ ] Download a server file from another client.
+[ ] Show the sender and receiver hashes match for the download.
+[ ] Run "run TIME".
+[ ] Run "run HOSTNAME" or "run SERVER_INFO".
+[ ] Run "run DELETE_ALL" and show that the unsupported command is rejected.
+[ ] Request a missing file and show the useful error response.
+[ ] Open logs/server.log and show startup, login, transfer, command,
+    error, and disconnect records.
+[ ] Log out clients cleanly and stop the server with Ctrl+C.
