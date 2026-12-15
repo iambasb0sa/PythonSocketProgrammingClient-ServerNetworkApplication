@@ -82,8 +82,6 @@ Clone the repository:
 git clone https://github.com/iambasb0sa/PythonSocketProgrammingClient-ServerNetworkApplication.git
 ```
 
-Alternatively, download the project as a ZIP file from GitHub and extract it.
-
 ### 2. Run the Application
 
 Open a terminal in the project folder and start the graphical interface:
